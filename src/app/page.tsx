@@ -1,9 +1,11 @@
+
 "use client";
 
 import { useBingoGame } from '@/hooks/useBingoGame';
 import { BingoCard } from '@/components/bingo/BingoCard';
 import { NumberSelectionPanel } from '@/components/bingo/NumberSelectionPanel';
 import { BingoControls } from '@/components/bingo/BingoControls';
+import { NearWinnersDisplay } from '@/components/bingo/NearWinnersDisplay';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function BingoPage() {
@@ -20,7 +22,10 @@ export default function BingoPage() {
     clearAllCards,
     removeCard,
     getCardStatus,
-    cardStatuses
+    cardStatuses,
+    activePattern,
+    setActivePattern,
+    nearWinners
   } = useBingoGame();
 
   return (
@@ -38,11 +43,14 @@ export default function BingoPage() {
           onClearCalledNumbers={clearCalledNumbers}
           onManualCardCreate={addManualCard}
           cardCount={cards.length}
+          activePattern={activePattern}
+          onPatternChange={setActivePattern}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 space-y-4">
             <NumberSelectionPanel onNumberCall={callNumber} isNumberCalled={isNumberCalled} />
+            <NearWinnersDisplay nearWinners={nearWinners} cardCount={cards.length} />
           </div>
 
           <div className="lg:col-span-2">
@@ -54,7 +62,7 @@ export default function BingoPage() {
                       key={card.id}
                       card={card}
                       isNumberCalled={isNumberCalled}
-                      status={cardStatuses[card.id] || getCardStatus(card)} // Use memoized status or compute
+                      status={cardStatuses[card.id] || getCardStatus(card)}
                       onRemove={removeCard}
                     />
                   ))}
@@ -62,7 +70,7 @@ export default function BingoPage() {
               </ScrollArea>
             ) : (
               <div className="flex items-center justify-center h-[60vh] md:h-[70vh] border rounded-md bg-card">
-                <p className="text-muted-foreground text-lg">No bingo cards yet. Generate or import some!</p>
+                <p className="text-muted-foreground text-lg">No hay cartones de bingo. ¡Genera o importa algunos!</p>
               </div>
             )}
           </div>
@@ -70,7 +78,7 @@ export default function BingoPage() {
       </main>
 
       <footer className="mt-8 text-center text-sm text-muted-foreground">
-        <p>&copy; {new Date().getFullYear()} Bingo Board Buddy. Play responsibly!</p>
+        <p>&copy; {new Date().getFullYear()} Bingo Board Buddy. ¡Juega responsablemente!</p>
       </footer>
     </div>
   );
