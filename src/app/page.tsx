@@ -41,12 +41,12 @@ export default function BingoPage() {
   }, [cards, searchTerm]);
 
   return (
-    <div className="min-h-screen flex flex-col p-4 md:p-6 lg:p-8 bg-background">
-      <header className="mb-6 text-center">
-        <h1 className="text-4xl md:text-5xl font-bold text-primary tracking-tight">Bingo Board Buddy</h1>
+    <div className="min-h-screen flex flex-col p-2 sm:p-4 md:p-6 lg:p-8 bg-background">
+      <header className="mb-4 md:mb-6 text-center">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-primary tracking-tight">Bingo Board Buddy</h1>
       </header>
 
-      <main className="flex-grow space-y-6">
+      <main className="flex-grow flex flex-col space-y-4">
         <BingoControls
           onGenerateCards={generateCards}
           onImportCards={importCards}
@@ -60,13 +60,13 @@ export default function BingoPage() {
           onCustomPatternSave={setCustomPattern}
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-1 space-y-4">
+        <div className="flex flex-col lg:flex-row gap-6">
+          <div className="w-full lg:w-1/3 lg:max-w-sm flex flex-col gap-4">
             <NumberSelectionPanel onNumberCall={callNumber} isNumberCalled={isNumberCalled} />
             <NearWinnersDisplay nearWinners={nearWinners} cardCount={cards.length} />
           </div>
 
-          <div className="lg:col-span-2 space-y-4">
+          <div className="flex-grow space-y-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
@@ -79,8 +79,8 @@ export default function BingoPage() {
               />
             </div>
             {cards.length > 0 ? (
-              <ScrollArea className="h-[55vh] md:h-[65vh] p-1 rounded-md border bg-secondary/10">
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 p-4">
+              <ScrollArea className="h-[60vh] lg:h-[70vh] p-1 rounded-md border bg-card/50">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 p-2 sm:p-4">
                   {filteredCards.map(card => (
                     <BingoCard
                       key={card.id}
@@ -92,21 +92,21 @@ export default function BingoPage() {
                   ))}
                 </div>
                 {filteredCards.length === 0 && (
-                   <div className="flex items-center justify-center h-[55vh] md:h-[65vh]">
+                   <div className="flex items-center justify-center h-full">
                     <p className="text-muted-foreground text-lg">No se encontraron cartones con esa ID.</p>
                   </div>
                 )}
               </ScrollArea>
             ) : (
-              <div className="flex items-center justify-center h-[60vh] md:h-[70vh] border rounded-md bg-card">
-                <p className="text-muted-foreground text-lg">No hay cartones de bingo. ¡Genera o importa algunos!</p>
+              <div className="flex items-center justify-center h-[60vh] lg:h-[70vh] border rounded-md bg-card">
+                <p className="text-muted-foreground text-lg px-4 text-center">No hay cartones de bingo. ¡Genera o importa algunos!</p>
               </div>
             )}
           </div>
         </div>
       </main>
 
-      <footer className="mt-8 text-center text-sm text-muted-foreground">
+      <footer className="mt-6 text-center text-sm text-muted-foreground">
         <p>&copy; {new Date().getFullYear()} Bingo Board Buddy. ¡Juega responsablemente!</p>
       </footer>
     </div>

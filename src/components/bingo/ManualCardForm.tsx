@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { FormEventHandler } from 'react';
@@ -54,14 +55,14 @@ export function ManualCardForm({ onCardCreate }: ManualCardFormProps) {
             continue;
           }
           const valStr = grid[letter][i];
-          if (!valStr) throw new Error(`Cell ${letter}${i + 1} is empty.`);
+          if (!valStr) throw new Error(`La casilla ${letter}${i + 1} está vacía.`);
           
           const num = parseInt(valStr, 10);
-          if (isNaN(num)) throw new Error(`Invalid number in ${letter}${i + 1}.`);
+          if (isNaN(num)) throw new Error(`Número inválido en ${letter}${i + 1}.`);
           if (num < letterConfig.min || num > letterConfig.max) {
-            throw new Error(`Number ${num} in ${letter}${i + 1} is out of range (${letterConfig.min}-${letterConfig.max}).`);
+            throw new Error(`Número ${num} en ${letter}${i + 1} está fuera de rango (${letterConfig.min}-${letterConfig.max}).`);
           }
-          if (numbersOnCard.has(num)) throw new Error(`Number ${num} is duplicated on the card.`);
+          if (numbersOnCard.has(num)) throw new Error(`Número ${num} está duplicado en el cartón.`);
           
           numbersOnCard.add(num);
           columnNumbers.push(num);
@@ -79,20 +80,20 @@ export function ManualCardForm({ onCardCreate }: ManualCardFormProps) {
         setIsOpen(false); // Close dialog
       }
     } catch (error: any) {
-      toast({ title: "Validation Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error de Validación", description: error.message, variant: "destructive" });
     }
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline"><PlusSquare className="mr-2" /> Manual Card</Button>
+        <Button variant="outline" className="flex-grow"><PlusSquare /> Manual</Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[480px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create Manual Bingo Card</DialogTitle>
+          <DialogTitle>Crear Cartón de Bingo Manual</DialogTitle>
           <DialogDescription>
-            Fill in the numbers for each cell. The center 'N' cell is a FREE space.
+            Rellena los números para cada casilla. La casilla "FREE" del centro es un espacio libre.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="grid grid-cols-5 gap-2 p-1">
@@ -128,9 +129,9 @@ export function ManualCardForm({ onCardCreate }: ManualCardFormProps) {
           ))}
           <DialogFooter className="col-span-5 mt-4">
             <DialogClose asChild>
-                <Button type="button" variant="outline">Cancel</Button>
+                <Button type="button" variant="outline">Cancelar</Button>
             </DialogClose>
-            <Button type="submit">Create Card</Button>
+            <Button type="submit">Crear Cartón</Button>
           </DialogFooter>
         </form>
       </DialogContent>
