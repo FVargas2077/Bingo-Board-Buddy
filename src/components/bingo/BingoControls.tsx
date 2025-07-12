@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dice3, Import, FileUp, Trash2, Eraser, Settings2, HelpCircle } from 'lucide-react';
+import { Dice3, Import, FileUp, Trash2, Eraser, Settings2, Brush } from 'lucide-react';
 import { ManualCardForm } from './ManualCardForm';
-import type { BingoCardType, WinningPattern } from '@/lib/bingoUtils';
+import { CustomPatternForm } from './CustomPatternForm';
+import type { BingoCardType, WinningPattern, CustomPattern } from '@/lib/bingoUtils';
 import { WINNING_PATTERNS } from '@/lib/bingoUtils';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -25,6 +26,7 @@ interface BingoControlsProps {
   cardCount: number;
   activePattern: WinningPattern;
   onPatternChange: (pattern: WinningPattern) => void;
+  onCustomPatternSave: (pattern: CustomPattern) => void;
 }
 
 export function BingoControls({
@@ -36,7 +38,8 @@ export function BingoControls({
   onManualCardCreate,
   cardCount,
   activePattern,
-  onPatternChange
+  onPatternChange,
+  onCustomPatternSave
 }: BingoControlsProps) {
   const [generateCount, setGenerateCount] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -93,18 +96,21 @@ export function BingoControls({
               <Button onClick={onClearCalledNumbers} variant="secondary"><Eraser className="mr-2" /> Borrar Marcados</Button>
               <Button onClick={onClearAllCards} variant="destructive"><Trash2 className="mr-2" /> Borrar Todos</Button>
               
-              <div className="space-y-2 md:col-span-1 lg:col-span-1"> {/* Adjusted span for responsive layout */}
+              <div className="space-y-2">
                 <Label htmlFor="winning-pattern">Patrón de Victoria</Label>
-                <Select value={activePattern} onValueChange={(value) => onPatternChange(value as WinningPattern)}>
-                  <SelectTrigger id="winning-pattern" className="w-full">
-                    <SelectValue placeholder="Seleccionar patrón" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {WINNING_PATTERNS.map(p => (
-                      <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="flex gap-2">
+                  <Select value={activePattern} onValueChange={(value) => onPatternChange(value as WinningPattern)}>
+                    <SelectTrigger id="winning-pattern" className="w-full">
+                      <SelectValue placeholder="Seleccionar patrón" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {WINNING_PATTERNS.map(p => (
+                        <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <CustomPatternForm onPatternSave={onCustomPatternSave} />
+                </div>
               </div>
             </div>
           </AccordionContent>

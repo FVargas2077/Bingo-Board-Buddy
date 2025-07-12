@@ -3,7 +3,7 @@
 
 import type { Dispatch, SetStateAction} from 'react';
 import { useState, useCallback, useEffect } from 'react';
-import type { BingoCardType, CardStatus, WinningPattern } from '@/lib/bingoUtils';
+import type { BingoCardType, CardStatus, WinningPattern, CustomPattern } from '@/lib/bingoUtils';
 import { generateBingoCard, checkCardStatus, CARD_LIMIT, validateImportedCards, WINNING_PATTERNS } from '@/lib/bingoUtils';
 import { useToast } from '@/hooks/use-toast';
 
@@ -29,6 +29,7 @@ export interface UseBingoGameReturn {
   activePattern: WinningPattern;
   setActivePattern: (pattern: WinningPattern) => void;
   nearWinners: NearWinnerInfo[];
+  setCustomPattern: (pattern: CustomPattern) => void;
 }
 
 export function useBingoGame(): UseBingoGameReturn {
@@ -37,29 +38,31 @@ export function useBingoGame(): UseBingoGameReturn {
   const [cardStatuses, setCardStatuses] = useState<Record<string, CardStatus>>({});
   const [activePattern, setActivePatternState] = useState<WinningPattern>(WINNING_PATTERNS[0].value);
   const [nearWinners, setNearWinners] = useState<NearWinnerInfo[]>([]);
+  const [customPattern, setCustomPatternState] = useState<CustomPattern | null>(null);
   const { toast } = useToast();
 
   const setActivePattern = useCallback((pattern: WinningPattern) => {
     setActivePatternState(pattern);
-    // Recalculate statuses when pattern changes
-    const newStatuses: Record<string, CardStatus> = {};
-    cards.forEach(card => {
-      newStatuses[card.id] = checkCardStatus(card, calledNumbers, pattern);
-    });
-    setCardStatuses(newStatuses);
-  }, [cards, calledNumbers]);
+  }, []);
+
+  const setCustomPattern = useCallback((pattern: CustomPattern) => {
+    setCustomPatternState(pattern);
+    setActivePatternState('custom');
+  }, []);
 
   useEffect(() => {
     const newStatuses: Record<string, CardStatus> = {};
+    const patternDetails = activePattern === 'custom' ? customPattern : activePattern;
+
     cards.forEach(card => {
-      newStatuses[card.id] = checkCardStatus(card, calledNumbers, activePattern);
+      newStatuses[card.id] = checkCardStatus(card, calledNumbers, patternDetails);
     });
     setCardStatuses(newStatuses);
 
     // Update near winners
     const potentialWinners = cards
       .map(card => {
-        const status = newStatuses[card.id] || checkCardStatus(card, calledNumbers, activePattern);
+        const status = newStatuses[card.id] || checkCardStatus(card, calledNumbers, patternDetails);
         return {
           id: card.id,
           status: status,
@@ -78,7 +81,7 @@ export function useBingoGame(): UseBingoGameReturn {
     
     setNearWinners(potentialWinners);
 
-  }, [cards, calledNumbers, activePattern]);
+  }, [cards, calledNumbers, activePattern, customPattern]);
 
 
   const generateCards = useCallback((count: number) => {
@@ -174,8 +177,9 @@ export function useBingoGame(): UseBingoGameReturn {
   }, [toast]);
 
   const getCardStatus = useCallback((card: BingoCardType): CardStatus => {
-    return cardStatuses[card.id] || checkCardStatus(card, calledNumbers, activePattern);
-  }, [cardStatuses, calledNumbers, activePattern]);
+    const patternDetails = activePattern === 'custom' ? customPattern : activePattern;
+    return cardStatuses[card.id] || checkCardStatus(card, calledNumbers, patternDetails);
+  }, [cardStatuses, calledNumbers, activePattern, customPattern]);
 
 
   return {
@@ -196,5 +200,6 @@ export function useBingoGame(): UseBingoGameReturn {
     activePattern,
     setActivePattern,
     nearWinners,
+    setCustomPattern,
   };
 }

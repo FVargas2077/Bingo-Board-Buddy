@@ -21,6 +21,7 @@ const NUMBERS_PER_LETTER: Record<typeof BINGO_LETTERS[number], { min: number; ma
 };
 
 export type WinningPattern = 'standard' | 'e_shape' | 'i_shape' | 's_shape' | 'full_card' | 'custom';
+export type CustomPattern = Array<[number, number]>; // Array of [row, col] coordinates
 
 export const WINNING_PATTERNS: { value: WinningPattern; label: string }[] = [
   { value: 'standard', label: 'Estándar (Línea/Diagonal)' },
@@ -28,7 +29,7 @@ export const WINNING_PATTERNS: { value: WinningPattern; label: string }[] = [
   { value: 'i_shape', label: 'Forma I (Cualquier Columna)' },
   { value: 's_shape', label: 'Forma S' },
   { value: 'full_card', label: 'Cartón Lleno' },
-  { value: 'custom', label: 'Personalizado (Próximamente)' },
+  { value: 'custom', label: 'Personalizado' },
 ];
 
 function generateUniqueId(): string {
@@ -80,6 +81,8 @@ function checkPatternCells(
   calledNumbers: Set<number>
 ): { calledCount: number; needed: number } {
   let calledCount = 0;
+  if (!cellCoordinates || cellCoordinates.length === 0) return { calledCount: 0, needed: 0 };
+
   for (const [row, col] of cellCoordinates) {
     const num = getNumberFromCard(card, row, col);
     if (num === "FREE" || (typeof num === 'number' && calledNumbers.has(num))) {
@@ -121,19 +124,34 @@ for (let r = 0; r < 5; r++) {
   }
 } // 25 cells including FREE
 
-export function checkCardStatus(card: BingoCardType, calledNumbers: Set<number>, pattern: WinningPattern): CardStatus {
+export function checkCardStatus(card: BingoCardType, calledNumbers: Set<number>, pattern: WinningPattern | CustomPattern | null): CardStatus {
   let isBingo = false;
   let minNumbersToWin = Infinity;
   const winningLinesDetails: string[] = [];
-  
-  // Custom pattern currently defaults to standard
-  const currentPattern = pattern === 'custom' ? 'standard' : pattern;
 
-  if (currentPattern === 'standard' || currentPattern === 'i_shape') {
+  if (!pattern) {
+    pattern = 'standard';
+  }
+  
+  const currentPatternType = Array.isArray(pattern) ? 'custom' : pattern;
+
+  if (currentPatternType === 'custom') {
+    const customPatternCells = pattern as CustomPattern;
+    if (customPatternCells && customPatternCells.length > 0) {
+      const { needed } = checkPatternCells(customPatternCells, card, calledNumbers);
+      if (needed === 0) {
+        isBingo = true;
+        winningLinesDetails.push("Personalizado");
+      }
+      minNumbersToWin = needed;
+    } else {
+        minNumbersToWin = 0; // No pattern, no win condition
+    }
+  } else if (currentPatternType === 'standard' || currentPatternType === 'i_shape') {
     const linesToCheck: ({ type: string; lineNumbers: (number | "FREE")[], cells: Array<[number,number]> })[] = [];
 
     // Rows (only for 'standard')
-    if (currentPattern === 'standard') {
+    if (currentPatternType === 'standard') {
       for (let i = 0; i < 5; i++) {
         linesToCheck.push({ 
           type: `Fila ${i + 1}`, 
@@ -153,7 +171,7 @@ export function checkCardStatus(card: BingoCardType, calledNumbers: Set<number>,
     }
     
     // Diagonals (only for 'standard')
-    if (currentPattern === 'standard') {
+    if (currentPatternType === 'standard') {
       linesToCheck.push({ 
         type: "Diagonal NO-SE", 
         lineNumbers: BINGO_LETTERS.map((letter, idx) => card.columns[letter][idx]),
@@ -184,21 +202,21 @@ export function checkCardStatus(card: BingoCardType, calledNumbers: Set<number>,
     }
 
 
-  } else if (currentPattern === 'e_shape') {
+  } else if (currentPatternType === 'e_shape') {
     const { needed } = checkPatternCells(E_SHAPE_CELLS, card, calledNumbers);
     if (needed === 0) {
       isBingo = true;
       winningLinesDetails.push("Forma E");
     }
     minNumbersToWin = needed;
-  } else if (currentPattern === 's_shape') {
+  } else if (currentPatternType === 's_shape') {
     const { needed } = checkPatternCells(S_SHAPE_CELLS, card, calledNumbers);
     if (needed === 0) {
       isBingo = true;
       winningLinesDetails.push("Forma S");
     }
     minNumbersToWin = needed;
-  } else if (currentPattern === 'full_card') {
+  } else if (currentPatternType === 'full_card') {
     const { needed } = checkPatternCells(FULL_CARD_CELLS, card, calledNumbers);
     if (needed === 0) {
       isBingo = true;
@@ -207,8 +225,8 @@ export function checkCardStatus(card: BingoCardType, calledNumbers: Set<number>,
     minNumbersToWin = needed;
   }
   
-  if (minNumbersToWin === Infinity) { // Should only happen if no patterns defined for a type, or empty card
-      minNumbersToWin = pattern === 'full_card' ? 25 : (pattern === 'e_shape' || pattern === 's_shape' ? 17 : 5);
+  if (minNumbersToWin === Infinity) { 
+      minNumbersToWin = 5;
   }
 
 

@@ -28,7 +28,8 @@ export default function BingoPage() {
     cardStatuses,
     activePattern,
     setActivePattern,
-    nearWinners
+    nearWinners,
+    setCustomPattern,
   } = useBingoGame();
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -56,6 +57,7 @@ export default function BingoPage() {
           cardCount={cards.length}
           activePattern={activePattern}
           onPatternChange={setActivePattern}
+          onCustomPatternSave={setCustomPattern}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
