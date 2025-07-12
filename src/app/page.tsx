@@ -1,12 +1,15 @@
 
 "use client";
 
+import { useState, useMemo } from 'react';
 import { useBingoGame } from '@/hooks/useBingoGame';
 import { BingoCard } from '@/components/bingo/BingoCard';
 import { NumberSelectionPanel } from '@/components/bingo/NumberSelectionPanel';
 import { BingoControls } from '@/components/bingo/BingoControls';
 import { NearWinnersDisplay } from '@/components/bingo/NearWinnersDisplay';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
 
 export default function BingoPage() {
   const {
@@ -27,11 +30,19 @@ export default function BingoPage() {
     setActivePattern,
     nearWinners
   } = useBingoGame();
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredCards = useMemo(() => {
+    if (!searchTerm) {
+      return cards;
+    }
+    return cards.filter(card => card.id.toLowerCase().includes(searchTerm.toLowerCase()));
+  }, [cards, searchTerm]);
 
   return (
-    <div className="min-h-screen flex flex-col p-4 md:p-6 lg:p-8">
+    <div className="min-h-screen flex flex-col p-4 md:p-6 lg:p-8 bg-background">
       <header className="mb-6 text-center">
-        <h1 className="text-4xl md:text-5xl font-bold text-primary font-headline">Bingo Board Buddy</h1>
+        <h1 className="text-4xl md:text-5xl font-bold text-primary tracking-tight">Bingo Board Buddy</h1>
       </header>
 
       <main className="flex-grow space-y-6">
@@ -53,11 +64,22 @@ export default function BingoPage() {
             <NearWinnersDisplay nearWinners={nearWinners} cardCount={cards.length} />
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 space-y-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Buscar por ID de cartón..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 w-full"
+                aria-label="Search by Card ID"
+              />
+            </div>
             {cards.length > 0 ? (
-              <ScrollArea className="h-[60vh] md:h-[70vh] p-1 rounded-md border">
+              <ScrollArea className="h-[55vh] md:h-[65vh] p-1 rounded-md border bg-secondary/10">
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 p-4">
-                  {cards.map(card => (
+                  {filteredCards.map(card => (
                     <BingoCard
                       key={card.id}
                       card={card}
@@ -67,6 +89,11 @@ export default function BingoPage() {
                     />
                   ))}
                 </div>
+                {filteredCards.length === 0 && (
+                   <div className="flex items-center justify-center h-[55vh] md:h-[65vh]">
+                    <p className="text-muted-foreground text-lg">No se encontraron cartones con esa ID.</p>
+                  </div>
+                )}
               </ScrollArea>
             ) : (
               <div className="flex items-center justify-center h-[60vh] md:h-[70vh] border rounded-md bg-card">

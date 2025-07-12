@@ -58,12 +58,21 @@ export function useBingoGame(): UseBingoGameReturn {
 
     // Update near winners
     const potentialWinners = cards
-      .map(card => ({
-        id: card.id,
-        status: newStatuses[card.id] || checkCardStatus(card, calledNumbers, activePattern),
-      }))
-      .filter(item => !item.status.isBingo && item.status.numbersToWin > 0)
-      .sort((a, b) => a.status.numbersToWin - b.status.numbersToWin)
+      .map(card => {
+        const status = newStatuses[card.id] || checkCardStatus(card, calledNumbers, activePattern);
+        return {
+          id: card.id,
+          status: status,
+        };
+      })
+      // Include winners (isBingo) and those close to winning (numbersToWin <= 3)
+      .filter(item => item.status.isBingo || item.status.numbersToWin <= 3)
+      // Sort by status: winners first, then by numbers needed (ascending)
+      .sort((a, b) => {
+        if (a.status.isBingo && !b.status.isBingo) return -1;
+        if (!a.status.isBingo && b.status.isBingo) return 1;
+        return a.status.numbersToWin - b.status.numbersToWin;
+      })
       .slice(0, 3)
       .map(item => ({ id: item.id, numbersToWin: item.status.numbersToWin }));
     

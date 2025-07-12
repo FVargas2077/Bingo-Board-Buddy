@@ -20,7 +20,7 @@ const NUMBERS_PER_LETTER: Record<typeof BINGO_LETTERS[number], { min: number; ma
   O: { min: 61, max: 75, count: 5 },
 };
 
-export type WinningPattern = 'standard' | 'e_shape' | 'i_shape' | 's_shape' | 'full_card';
+export type WinningPattern = 'standard' | 'e_shape' | 'i_shape' | 's_shape' | 'full_card' | 'custom';
 
 export const WINNING_PATTERNS: { value: WinningPattern; label: string }[] = [
   { value: 'standard', label: 'Estándar (Línea/Diagonal)' },
@@ -28,6 +28,7 @@ export const WINNING_PATTERNS: { value: WinningPattern; label: string }[] = [
   { value: 'i_shape', label: 'Forma I (Cualquier Columna)' },
   { value: 's_shape', label: 'Forma S' },
   { value: 'full_card', label: 'Cartón Lleno' },
+  { value: 'custom', label: 'Personalizado (Próximamente)' },
 ];
 
 function generateUniqueId(): string {
@@ -124,12 +125,15 @@ export function checkCardStatus(card: BingoCardType, calledNumbers: Set<number>,
   let isBingo = false;
   let minNumbersToWin = Infinity;
   const winningLinesDetails: string[] = [];
+  
+  // Custom pattern currently defaults to standard
+  const currentPattern = pattern === 'custom' ? 'standard' : pattern;
 
-  if (pattern === 'standard' || pattern === 'i_shape') {
+  if (currentPattern === 'standard' || currentPattern === 'i_shape') {
     const linesToCheck: ({ type: string; lineNumbers: (number | "FREE")[], cells: Array<[number,number]> })[] = [];
 
     // Rows (only for 'standard')
-    if (pattern === 'standard') {
+    if (currentPattern === 'standard') {
       for (let i = 0; i < 5; i++) {
         linesToCheck.push({ 
           type: `Fila ${i + 1}`, 
@@ -149,7 +153,7 @@ export function checkCardStatus(card: BingoCardType, calledNumbers: Set<number>,
     }
     
     // Diagonals (only for 'standard')
-    if (pattern === 'standard') {
+    if (currentPattern === 'standard') {
       linesToCheck.push({ 
         type: "Diagonal NO-SE", 
         lineNumbers: BINGO_LETTERS.map((letter, idx) => card.columns[letter][idx]),
@@ -180,21 +184,21 @@ export function checkCardStatus(card: BingoCardType, calledNumbers: Set<number>,
     }
 
 
-  } else if (pattern === 'e_shape') {
+  } else if (currentPattern === 'e_shape') {
     const { needed } = checkPatternCells(E_SHAPE_CELLS, card, calledNumbers);
     if (needed === 0) {
       isBingo = true;
       winningLinesDetails.push("Forma E");
     }
     minNumbersToWin = needed;
-  } else if (pattern === 's_shape') {
+  } else if (currentPattern === 's_shape') {
     const { needed } = checkPatternCells(S_SHAPE_CELLS, card, calledNumbers);
     if (needed === 0) {
       isBingo = true;
       winningLinesDetails.push("Forma S");
     }
     minNumbersToWin = needed;
-  } else if (pattern === 'full_card') {
+  } else if (currentPattern === 'full_card') {
     const { needed } = checkPatternCells(FULL_CARD_CELLS, card, calledNumbers);
     if (needed === 0) {
       isBingo = true;
