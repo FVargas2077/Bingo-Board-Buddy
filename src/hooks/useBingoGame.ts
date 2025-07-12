@@ -68,8 +68,8 @@ export function useBingoGame(): UseBingoGameReturn {
           status: status,
         };
       })
-      // Include winners (isBingo) and those close to winning (numbersToWin <= 3)
-      .filter(item => item.status.isBingo || item.status.numbersToWin <= 3)
+      // Include winners (isBingo) and those close to winning (numbersToWin <= 5)
+      .filter(item => item.status.isBingo || item.status.numbersToWin <= 5)
       // Sort by status: winners first, then by numbers needed (ascending)
       .sort((a, b) => {
         if (a.status.isBingo && !b.status.isBingo) return -1;
