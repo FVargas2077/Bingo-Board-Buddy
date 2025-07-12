@@ -52,7 +52,7 @@ export function useBingoGame(): UseBingoGameReturn {
 
   useEffect(() => {
     const newStatuses: Record<string, CardStatus> = {};
-    const patternDetails = activePattern === 'custom' ? customPattern : activePattern;
+    const patternDetails = activePattern === 'custom' && customPattern ? customPattern : activePattern;
 
     cards.forEach(card => {
       newStatuses[card.id] = checkCardStatus(card, calledNumbers, patternDetails);
@@ -62,7 +62,7 @@ export function useBingoGame(): UseBingoGameReturn {
     // Update near winners
     const potentialWinners = cards
       .map(card => {
-        const status = newStatuses[card.id] || checkCardStatus(card, calledNumbers, patternDetails);
+        const status = newStatuses[card.id];
         return {
           id: card.id,
           status: status,

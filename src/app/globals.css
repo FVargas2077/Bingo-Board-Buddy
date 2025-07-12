@@ -3,99 +3,81 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Inter', sans-serif;
 }
 
 @layer base {
   :root {
-    --background: 212 94% 96%; /* #dae3e5 */
-    --foreground: 213 93% 4%; /* #04080f */
+    --background: 240 50% 98%; /* #F8F7F9 Very Light Lavender */
+    --foreground: 233 30% 11%; /* #161925 Deep Indigo text */
 
-    --card: 211 86% 97%; /* Lighter version of background */
-    --card-foreground: 213 93% 4%;
+    --card: 240 25% 96%;
+    --card-foreground: 233 30% 11%;
 
-    --popover: 211 86% 97%;
-    --popover-foreground: 213 93% 4%;
+    --popover: 240 50% 98%;
+    --popover-foreground: 233 30% 11%;
 
-    --primary: 214 45% 44%; /* #507dbc */
-    --primary-foreground: 213 93% 4%; 
+    --primary: 272 100% 25%; /* #4B0082 Deep Indigo */
+    --primary-foreground: 240 50% 98%; 
 
-    --secondary: 206 63% 71%; /* #a1c6ea */
-    --secondary-foreground: 213 93% 4%;
+    --secondary: 250 50% 96%;
+    --secondary-foreground: 272 100% 25%;
 
-    --muted: 210 50% 90%;
-    --muted-foreground: 210 40% 45%;
+    --muted: 240 20% 90%;
+    --muted-foreground: 240 10% 40%;
 
-    --accent: 208 55% 83%; /* #bbd1ea */
-    --accent-foreground: 213 93% 4%; 
+    --accent: 285 100% 50%; /* #BF00FF Electric Purple */
+    --accent-foreground: 240 50% 98%; 
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 210 40% 85%;
-    --input: 210 50% 92%;
-    --ring: 214 45% 44%; 
+    --border: 240 10% 88%;
+    --input: 240 10% 92%;
+    --ring: 272 100% 25%; 
 
-    --chart-1: 214 45% 44%;
-    --chart-2: 206 63% 71%;
-    --chart-3: 208 55% 83%;
-    --chart-4: 213 93% 20%;
-    --chart-5: 213 93% 40%;
+    --chart-1: 272 100% 25%;
+    --chart-2: 285 100% 50%;
+    --chart-3: 197 60% 70%;
+    --chart-4: 233 30% 11%;
+    --chart-5: 240 10% 40%;
     --radius: 0.5rem;
-
-    --sidebar-background: 213 93% 4%;
-    --sidebar-foreground: 212 94% 96%;
-    --sidebar-primary: 214 45% 44%;
-    --sidebar-primary-foreground: 212 94% 96%;
-    --sidebar-accent: 206 63% 71%;
-    --sidebar-accent-foreground: 213 93% 4%;
-    --sidebar-border: 213 93% 14%;
-    --sidebar-ring: 214 45% 44%;
   }
 
   .dark {
-    --background: 213 93% 4%; /* #04080f */
-    --foreground: 212 94% 96%; /* #dae3e5 */
+    --background: 233 30% 11%; /* #161925 Deep Indigo bg */
+    --foreground: 240 50% 98%; /* #F8F7F9 Light Lavender text */
 
-    --card: 213 93% 8%;
-    --card-foreground: 212 94% 96%;
+    --card: 233 30% 15%;
+    --card-foreground: 240 50% 98%;
 
-    --popover: 213 93% 4%;
-    --popover-foreground: 212 94% 96%;
+    --popover: 233 30% 11%;
+    --popover-foreground: 240 50% 98%;
 
-    --primary: 206 63% 71%; /* #a1c6ea */
-    --primary-foreground: 213 93% 4%;
+    --primary: 285 100% 70%; /* Lighter electric purple for dark mode */
+    --primary-foreground: 233 30% 11%;
 
-    --secondary: 214 45% 44%; /* #507dbc */
-    --secondary-foreground: 213 93% 4%;
+    --secondary: 233 30% 20%;
+    --secondary-foreground: 240 50% 98%;
 
-    --muted: 213 93% 15%;
-    --muted-foreground: 212 94% 80%;
+    --muted: 233 30% 25%;
+    --muted-foreground: 240 10% 60%;
 
-    --accent: 208 55% 83%; /* #bbd1ea */
-    --accent-foreground: 213 93% 4%;
+    --accent: 285 100% 50%; /* #BF00FF Electric Purple */
+    --accent-foreground: 240 50% 98%;
 
     --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 213 93% 14%;
-    --input: 213 93% 20%;
-    --ring: 206 63% 71%;
+    --border: 233 30% 20%;
+    --input: 233 30% 25%;
+    --ring: 285 100% 70%;
     
-    --chart-1: 206 63% 71%;
-    --chart-2: 208 55% 83%;
-    --chart-3: 214 45% 44%;
-    --chart-4: 212 94% 96%;
-    --chart-5: 212 94% 80%;
-
-    --sidebar-background: 213 93% 2%;
-    --sidebar-foreground: 212 94% 96%;
-    --sidebar-primary: 206 63% 71%;
-    --sidebar-primary-foreground: 213 93% 4%;
-    --sidebar-accent: 214 45% 44%;
-    --sidebar-accent-foreground: 212 94% 96%;
-    --sidebar-border: 213 93% 8%;
-    --sidebar-ring: 206 63% 71%;
+    --chart-1: 285 100% 70%;
+    --chart-2: 285 100% 50%;
+    --chart-3: 197 60% 70%;
+    --chart-4: 240 50% 98%;
+    --chart-5: 240 10% 60%;
   }
 }
 
